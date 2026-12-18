@@ -318,7 +318,7 @@ function renderAdmin(){
   const isLoc=aLoc!=='All', started=isLoc&&aByLoc(aLoc).some(p=>ADM.draws[p.id]);
   $('aTools').innerHTML=`<input id="flt" placeholder="Filter by name/code" oninput="renderTable()" style="flex:1;min-width:180px">`+
    (isLoc?`<button class="btn btn-ghost btn-sm" onclick="manualForm()">✍ Enter a past draw</button><button class="btn btn-ghost btn-sm" onclick="drawRemaining()">🎲 Draw for everyone pending here</button>
-   ${!started?`<button class="btn btn-ghost btn-sm" onclick="addPerson()">＋ Add participant</button>`:''}
+   <button class="btn btn-ghost btn-sm" onclick="addPerson()">＋ Add participant</button>
    <button class="btn btn-red btn-sm" onclick="resetLoc()">↺ Reset this location</button>`:'');
   renderTable();
 }
@@ -333,7 +333,7 @@ function renderTable(){
   $('aTable').innerHTML=`<table><tr><th>#</th><th>Location</th><th>Secret Santa (Giver)</th><th>Code</th><th>Gives gift to</th><th>Code</th><th>Status</th><th>Device</th><th></th></tr>`+
    rs.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.p.loc)}</td><td>${esc(tc(x.p.name))}</td><td>${esc(x.p.code)}</td><td>${x.r?esc(tc(x.r.name)):'—'}</td><td>${x.r?esc(x.r.code):''}</td>
    <td>${x.d?'<span class="pill ok">Drawn</span>':'<span class="pill wait">Pending</span>'}</td><td style="font-size:12px;color:#6a7593">${x.d?esc(x.d.device||x.d.by):''}</td>
-   <td>${x.d?`<button class="btn btn-ghost btn-sm" onclick="undo(${x.p.id})">Undo</button>`:(isLoc&&!started?`<button class="btn btn-ghost btn-sm" onclick="removeP(${x.p.id})">Remove</button>`:'')}</td></tr>`).join('')+`</table>`;
+   <td>${x.d?`<button class="btn btn-ghost btn-sm" onclick="undo(${x.p.id})">Undo</button>`:(!Object.values(ADM.draws).some(d=>d.to===x.p.id)?`<button class="btn btn-ghost btn-sm" onclick="removeP(${x.p.id})">Remove</button>`:'')}</td></tr>`).join('')+`</table>`;
 }
 async function act(body,msg){
   try{const r=await apiPost(body); if(r.error){alert(r.error);return r;} if(msg)toast(msg); await loadAdmin(); refresh(); return r;}
@@ -360,7 +360,12 @@ function undo(id){if(confirm(`Undo the draw for ${tc(aBy(id).name)}? They can dr
 function drawRemaining(){const n=aByLoc(aLoc).filter(p=>!ADM.draws[p.id]).length; if(!n){toast('Nobody pending here');return;}
   if(confirm(`Auto-draw for ${n} pending people at ${aLoc}? (e.g. people absent today)`))act({action:'autoDraw',loc:aLoc},'Done');}
 function resetLoc(){if(confirm(`Delete ALL draws for ${aLoc} from the shared sheet? This cannot be undone. Download the Excel first.`)&&confirm('Are you absolutely sure?'))act({action:'reset',loc:aLoc},'Location reset');}
-function addPerson(){const name=prompt('Full name:'); if(!name)return; const code=prompt('Employee code (e.g. OZ-1234):'); if(!code)return; act({action:'addPerson',name,code,loc:aLoc},'Participant added');}
+function addPerson(){
+  const n=aByLoc(aLoc).length, d=aByLoc(aLoc).filter(p=>ADM.draws[p.id]).length;
+  if(n&&d===n&&!confirm(`Everyone at ${aLoc} has already drawn. If you add someone, one existing person's giftee will change so the new person can be included. You'll need to tell that person. Continue?`))return;
+  const name=prompt('Full name:'); if(!name||!name.trim())return; const code=prompt('Employee code (e.g. OZ-1234):'); if(!code||!code.trim())return;
+  act({action:'addPerson',name:name.trim(),code:code.trim(),loc:aLoc},`${tc(name.trim())} added to ${aLoc}. They can draw now.`);
+}
 function removeP(id){if(confirm(`Remove ${tc(aBy(id).name)} from ${aBy(id).loc}?`))act({action:'removePerson',id},'Removed');}
 
 /* ---------- Bring old (device-only) draws into the shared sheet ---------- */
