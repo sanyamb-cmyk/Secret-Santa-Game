@@ -105,7 +105,7 @@ tr:nth-child(even) td{background:#f7f9fd}
   <div id="banner"></div>
   <div class="locs" id="locs"></div>
   <div class="stage" id="stage"></div>
-  <footer>Draws are saved on this laptop automatically. Each location is drawn separately, so nobody gets a colleague from another office.</footer>
+  <footer>All devices share one live list. Each location is drawn separately, so nobody gets a colleague from another office.</footer>
 </div>
 
 <!-- Passcode -->
@@ -119,13 +119,14 @@ tr:nth-child(even) td{background:#f7f9fd}
 <!-- Admin -->
 <div class="modal" id="adminModal"><div class="panel">
   <button class="x" onclick="closeM('adminModal')">×</button>
-  <h3>HR Admin: Secret Santa results</h3>
+  <h3>HR Admin: Secret Santa results <span style="font-size:13px;color:#13734d;font-weight:400">● live from the shared Google Sheet</span></h3>
+  <div id="oldData"></div>
   <div class="stats" id="stats" style="margin-top:10px"></div>
   <div class="row">
     <button class="btn btn-gold" onclick="exportExcel()">⬇ Download Excel (all locations)</button>
-    <button class="btn btn-ghost" onclick="connectFile()">🔗 Set up auto-save file</button>
-    <button class="btn btn-ghost" onclick="exportBackup()">💾 Save backup file</button>
-    <label class="btn btn-ghost">📂 Restore backup<input type="file" accept=".json" hidden onchange="importBackup(this)"></label>
+    <button class="btn btn-ghost" onclick="loadAdmin(true)">🔄 Refresh</button>
+    <label class="btn btn-ghost">📂 Import old backup / auto-save file<input type="file" accept=".json" hidden onchange="importFile(this)"></label>
+    <button class="btn btn-ghost" onclick="setServer()">🔗 Server link</button>
     <button class="btn btn-ghost" onclick="changePass()">🔑 Change passcode</button>
   </div>
   <div class="tabs" id="aTabs"></div>
@@ -161,143 +162,73 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
 </script>
 <script>
-const SEED = [{"id": 1, "name": "Vikram Rathore", "code": "OZ-2058", "loc": "421 Udyog Vihar"}, {"id": 2, "name": "Manish Kumar Singh", "code": "OZ-3883", "loc": "421 Udyog Vihar"}, {"id": 3, "name": "AMRIT LAL", "code": "OZ-4089", "loc": "137 Udyog Vihar"}, {"id": 4, "name": "Manoj Arya", "code": "OZ-4102", "loc": "137 Udyog Vihar"}, {"id": 5, "name": "Anand", "code": "OZ-3360", "loc": "Bali Nagar"}, {"id": 6, "name": "Vinay Kumar", "code": "OZ-3230", "loc": "137 Udyog Vihar"}, {"id": 7, "name": "AKHIL KUMAR SINGH", "code": "OZ-4120", "loc": "137 Udyog Vihar"}, {"id": 8, "name": "Ashutosh Bansode", "code": "OZ-1822", "loc": "137 Udyog Vihar"}, {"id": 9, "name": "Aakriti Gupta", "code": "OZ-3411", "loc": "137 Udyog Vihar"}, {"id": 10, "name": "Ashok Kumar", "code": "OZ-1953", "loc": "137 Udyog Vihar"}, {"id": 11, "name": "Sagar Verma", "code": "OZ-1031", "loc": "137 Udyog Vihar"}, {"id": 12, "name": "Pankaj Kishor Verma", "code": "OZ-2871", "loc": "137 Udyog Vihar"}, {"id": 13, "name": "Dimanshu Bakshi", "code": "OZ-3270", "loc": "137 Udyog Vihar"}, {"id": 14, "name": "Prerna Anand", "code": "OZ-2918", "loc": "137 Udyog Vihar"}, {"id": 15, "name": "Shubham Tripathi", "code": "OZ-20259", "loc": "137 Udyog Vihar"}, {"id": 16, "name": "Ankit Bhandari", "code": "OZ-3563", "loc": "137 Udyog Vihar"}, {"id": 17, "name": "Vipra Kashyap", "code": "OZ-3990", "loc": "137 Udyog Vihar"}, {"id": 18, "name": "AJEET SINGH", "code": "OZ-3524", "loc": "137 Udyog Vihar"}, {"id": 19, "name": "Rahul Khantwal", "code": "OZ-2784", "loc": "137 Udyog Vihar"}, {"id": 20, "name": "Sanyam Bhagat", "code": "OZ-2405", "loc": "137 Udyog Vihar"}, {"id": 21, "name": "Vaishnavi Shinde", "code": "Oz-3748", "loc": "137 Udyog Vihar"}, {"id": 22, "name": "Prerna", "code": "OZ-2040", "loc": "137 Udyog Vihar"}, {"id": 23, "name": "Umesh kumar", "code": "OZ-3882", "loc": "137 Udyog Vihar"}, {"id": 24, "name": "Bhawaya Swaroop", "code": "OZ-3938", "loc": "137 Udyog Vihar"}, {"id": 25, "name": "Ajay Grover", "code": "OZ-3567", "loc": "137 Udyog Vihar"}, {"id": 26, "name": "Asima Mandal", "code": "OZ-3321", "loc": "137 Udyog Vihar"}, {"id": 27, "name": "Apeksha Tiwari", "code": "OZ-3997", "loc": "137 Udyog Vihar"}, {"id": 28, "name": "Abhishek Taneja", "code": "OZ-3318", "loc": "137 Udyog Vihar"}, {"id": 29, "name": "Gargee Patsariya", "code": "OZ-3202", "loc": "137 Udyog Vihar"}, {"id": 30, "name": "Jagriti Kaushik", "code": "OZ-2355", "loc": "137 Udyog Vihar"}, {"id": 31, "name": "Sarfaraj Alam Khan", "code": "OZ-1265", "loc": "137 Udyog Vihar"}, {"id": 32, "name": "Ram Ratan Kumar", "code": "OZ-1464", "loc": "137 Udyog Vihar"}, {"id": 33, "name": "Shilpi Bhardwaj", "code": "OZ-4004", "loc": "137 Udyog Vihar"}, {"id": 34, "name": "KIRTI NEGI", "code": "OZ-4069", "loc": "137 Udyog Vihar"}, {"id": 35, "name": "Arjun Singh Rana", "code": "OZ-2952", "loc": "137 Udyog Vihar"}, {"id": 36, "name": "keshav aneja", "code": "OZ-3674", "loc": "137 Udyog Vihar"}, {"id": 37, "name": "Lokesh Yadav", "code": "OZ-3003", "loc": "137 Udyog Vihar"}, {"id": 38, "name": "Shankar Sharma", "code": "OZ-0019", "loc": "137 Udyog Vihar"}, {"id": 39, "name": "MANEESH KUMAR", "code": "OZ-2885", "loc": "421 Udyog Vihar"}, {"id": 40, "name": "Ravindra Singh Chauhan", "code": "OZ-2776", "loc": "421 Udyog Vihar"}, {"id": 41, "name": "Priya Rawat", "code": "OZ-3377", "loc": "137 Udyog Vihar"}, {"id": 42, "name": "Kanika Pokhriyal", "code": "OZ-3370", "loc": "137 Udyog Vihar"}, {"id": 43, "name": "Garima Pundir", "code": "OZ-3685", "loc": "137 Udyog Vihar"}, {"id": 44, "name": "Mahima Jaiswal", "code": "314796", "loc": "137 Udyog Vihar"}, {"id": 45, "name": "Mou Modak", "code": "OZ-3042", "loc": "Bali Nagar"}, {"id": 46, "name": "tanveen kaur", "code": "OZ-3548", "loc": "421 Udyog Vihar"}, {"id": 47, "name": "Jigyasa sawhney", "code": "OZ-3701", "loc": "137 Udyog Vihar"}, {"id": 48, "name": "Pragya Aggarwal", "code": "OZ-3539", "loc": "421 Udyog Vihar"}, {"id": 49, "name": "Satya Prakash", "code": "OZ-2077", "loc": "Bali Nagar"}, {"id": 50, "name": "Khushi bansal", "code": "oz-3578", "loc": "137 Udyog Vihar"}, {"id": 51, "name": "Pooja Dang", "code": "OZ-1245", "loc": "Bali Nagar"}, {"id": 52, "name": "Prikshit Kalra", "code": "OZ-1418", "loc": "421 Udyog Vihar"}, {"id": 53, "name": "Vandana Lawania", "code": "OZ-2531", "loc": "Bali Nagar"}, {"id": 54, "name": "Rahul Mourya", "code": "OZ-2026", "loc": "137 Udyog Vihar"}, {"id": 55, "name": "Amit Kumar Pareek", "code": "OZ-3912", "loc": "137 Udyog Vihar"}, {"id": 56, "name": "Namrata Sharma", "code": "OZ-2350", "loc": "137 Udyog Vihar"}, {"id": 57, "name": "Rahul Dheeryan", "code": "OZ-3562", "loc": "Bali Nagar"}, {"id": 58, "name": "Shivani Sharma", "code": "OZ-3260", "loc": "137 Udyog Vihar"}, {"id": 59, "name": "Kapil Kumar Singh", "code": "OZ-3319", "loc": "137 Udyog Vihar"}, {"id": 60, "name": "Devendra Pratap", "code": "OZ-2133", "loc": "137 Udyog Vihar"}, {"id": 61, "name": "Pooja Behrani", "code": "OZ-1939", "loc": "421 Udyog Vihar"}, {"id": 62, "name": "Ramki Subuddi", "code": "OZ-3937", "loc": "137 Udyog Vihar"}, {"id": 63, "name": "kartikay Singh Negi", "code": "OZ-3632", "loc": "137 Udyog Vihar"}, {"id": 64, "name": "Anupama", "code": "OZ-3271", "loc": "421 Udyog Vihar"}, {"id": 65, "name": "Vishal Arora", "code": "OZ-3684", "loc": "137 Udyog Vihar"}, {"id": 66, "name": "Ayushi Singhal", "code": "OZ-3575", "loc": "137 Udyog Vihar"}, {"id": 67, "name": "Khushi Kansal", "code": "OZ-3968", "loc": "137 Udyog Vihar"}, {"id": 68, "name": "Nikta Kshatriya", "code": "OZ-1489", "loc": "137 Udyog Vihar"}, {"id": 69, "name": "Rakshit Tiwari", "code": "OZ-3996", "loc": "137 Udyog Vihar"}, {"id": 70, "name": "Vishal sharma", "code": "OZ-3771", "loc": "137 Udyog Vihar"}, {"id": 71, "name": "Abhishek Upadhyay", "code": "OZ-3547", "loc": "Bali Nagar"}, {"id": 72, "name": "Saurabh", "code": "OZ-3334", "loc": "137 Udyog Vihar"}, {"id": 73, "name": "Shikhar Bathla", "code": "OZ-3599", "loc": "137 Udyog Vihar"}, {"id": 74, "name": "Saurabh Kumar", "code": "OZ-3410", "loc": "421 Udyog Vihar"}, {"id": 75, "name": "Surjeet Singh Rawat", "code": "OZ-3577", "loc": "137 Udyog Vihar"}, {"id": 76, "name": "RAJIT SINGH", "code": "OZ-3520", "loc": "137 Udyog Vihar"}, {"id": 77, "name": "Akshay Dhar", "code": "OZ-3223", "loc": "137 Udyog Vihar"}, {"id": 78, "name": "CHHAYA JOSHI", "code": "OZ-0113", "loc": "Bali Nagar"}, {"id": 79, "name": "Abhishek Saxena", "code": "OZ-4024", "loc": "137 Udyog Vihar"}, {"id": 80, "name": "Rakesh Thakur", "code": "OZ-2794", "loc": "421 Udyog Vihar"}, {"id": 81, "name": "Preeti Gupta", "code": "OZ-2508", "loc": "Bali Nagar"}, {"id": 82, "name": "Aman Bhardwaj", "code": "OZ-3225", "loc": "Bali Nagar"}, {"id": 83, "name": "Ankit Jain", "code": "OZ-3313", "loc": "Bali Nagar"}, {"id": 84, "name": "Heena Gulati", "code": "OZ-2466", "loc": "137 Udyog Vihar"}, {"id": 85, "name": "Shruti Aggarwal", "code": "OZ-3683", "loc": "137 Udyog Vihar"}, {"id": 86, "name": "Ajay Sah", "code": "OZ-1919", "loc": "137 Udyog Vihar"}, {"id": 87, "name": "Shravan Kumar", "code": "OZ-2328", "loc": "137 Udyog Vihar"}, {"id": 88, "name": "Sweta Rawat", "code": "334319", "loc": "137 Udyog Vihar"}, {"id": 89, "name": "Shagun Bector", "code": "OZ-2308", "loc": "137 Udyog Vihar"}, {"id": 90, "name": "Arun Singh", "code": "OZ-2935", "loc": "137 Udyog Vihar"}, {"id": 91, "name": "Himanshu Sharma", "code": "OZ-1207", "loc": "137 Udyog Vihar"}, {"id": 92, "name": "Sourav khatana", "code": "OZ-3552", "loc": "137 Udyog Vihar"}, {"id": 93, "name": "SHAINi MATHEW", "code": "OZ-1186", "loc": "137 Udyog Vihar"}, {"id": 94, "name": "Rimpy Kaur", "code": "OZ-0259", "loc": "137 Udyog Vihar"}, {"id": 95, "name": "Shaina Kausar", "code": "OZ-3973", "loc": "137 Udyog Vihar"}, {"id": 96, "name": "anjali sen", "code": "OZ-4028", "loc": "137 Udyog Vihar"}, {"id": 97, "name": "Mahak Tyagi", "code": "OZ-4114", "loc": "137 Udyog Vihar"}, {"id": 99, "name": "Himanshu Kashyap", "code": "OZ-4085", "loc": "137 Udyog Vihar"}, {"id": 100, "name": "Shwetank Shahi", "code": "OZ-3782", "loc": "137 Udyog Vihar"}, {"id": 101, "name": "Raman Sharma", "code": "OZ-3294", "loc": "137 Udyog Vihar"}, {"id": 102, "name": "Muskan Aggarwal", "code": "330485", "loc": "137 Udyog Vihar"}, {"id": 103, "name": "Mansi Bansal", "code": "OZ-3299", "loc": "Bali Nagar"}, {"id": 104, "name": "Sahib Kaur", "code": "OZ-0261", "loc": "137 Udyog Vihar"}, {"id": 105, "name": "Imran Khan", "code": "OZ-3266", "loc": "137 Udyog Vihar"}, {"id": 106, "name": "Ashutosh Yadav", "code": "OZ-3918", "loc": "137 Udyog Vihar"}, {"id": 107, "name": "SAKET LAKHOTIA", "code": "OZ-3911", "loc": "137 Udyog Vihar"}, {"id": 108, "name": "Prince Sharma", "code": "OZ-4077", "loc": "137 Udyog Vihar"}, {"id": 109, "name": "Lala Ram Verma", "code": "OZ-3336", "loc": "137 Udyog Vihar"}, {"id": 110, "name": "Shailesh Sahani", "code": "OZ-3214", "loc": "137 Udyog Vihar"}, {"id": 111, "name": "Pratiksha Digambar Lonkar", "code": "OZ-3750", "loc": "137 Udyog Vihar"}, {"id": 112, "name": "Chirag Verma", "code": "OZ-3513", "loc": "137 Udyog Vihar"}, {"id": 113, "name": "Mohit Singh", "code": "Oz-4092", "loc": "137 Udyog Vihar"}, {"id": 114, "name": "Saksham Sharma", "code": "OZ-3749", "loc": "137 Udyog Vihar"}, {"id": 115, "name": "Avneesh Mishra", "code": "OZ-3207", "loc": "137 Udyog Vihar"}, {"id": 116, "name": "Shubham Kumar", "code": "OZ-3978", "loc": "137 Udyog Vihar"}, {"id": 117, "name": "Ashish Gahlot", "code": "OZ-3425", "loc": "137 Udyog Vihar"}, {"id": 118, "name": "Amit Kumar Singh", "code": "OZ1780", "loc": "137 Udyog Vihar"}, {"id": 119, "name": "Pratham Sharma", "code": "OZ-3839", "loc": "137 Udyog Vihar"}, {"id": 120, "name": "Atul", "code": "OZ-3852", "loc": "137 Udyog Vihar"}, {"id": 121, "name": "Himanshu", "code": "OZ-3566", "loc": "137 Udyog Vihar"}, {"id": 122, "name": "Kunal Thakur", "code": "OZ-2339", "loc": "137 Udyog Vihar"}, {"id": 123, "name": "RANJIT KUMAR NAYAK", "code": "OZ-4121", "loc": "137 Udyog Vihar"}, {"id": 124, "name": "Akshay", "code": "OZ-3330", "loc": "137 Udyog Vihar"}, {"id": 125, "name": "Kumar Saurabh", "code": "OZ-3646", "loc": "Bali Nagar"}, {"id": 126, "name": "Vikas Pandey", "code": "OZ-3556", "loc": "Bali Nagar"}, {"id": 127, "name": "Amit Prajapati", "code": "OZ-3611", "loc": "137 Udyog Vihar"}, {"id": 128, "name": "Pradeep Kumar", "code": "OZ-2806", "loc": "Bali Nagar"}, {"id": 129, "name": "Navdeep Singh", "code": "Oz-3727", "loc": "137 Udyog Vihar"}, {"id": 130, "name": "Udit gupta", "code": "OZ-4117", "loc": "Bali Nagar"}, {"id": 131, "name": "POOJA PANCHAL", "code": "OZF044", "loc": "Bali Nagar"}, {"id": 132, "name": "Ajeet", "code": "OZ-1266", "loc": "137 Udyog Vihar"}, {"id": 133, "name": "RAHUL SINGH", "code": "OZ-4136", "loc": "Bali Nagar"}, {"id": 134, "name": "Rajni", "code": "Oz-2759", "loc": "Bali Nagar"}, {"id": 135, "name": "Riyanshi", "code": "OZI-0181", "loc": "137 Udyog Vihar"}, {"id": 136, "name": "Mansi", "code": "OZ-3579", "loc": "Bali Nagar"}, {"id": 137, "name": "Aakash Tiwari", "code": "OZ-4035", "loc": "Bali Nagar"}, {"id": 138, "name": "Rakesh Kumar", "code": "OZ-0072", "loc": "Bali Nagar"}, {"id": 139, "name": "Reshma R", "code": "OZ-4094", "loc": "Bali Nagar"}, {"id": 140, "name": "Nidhi Dutta", "code": "OZ-0141", "loc": "Bali Nagar"}, {"id": 141, "name": "ACHAELSH SONI", "code": "OZ-0021", "loc": "Bali Nagar"}, {"id": 142, "name": "kanaklata Tiwari", "code": "OZ-1461", "loc": "Bali Nagar"}, {"id": 143, "name": "Nikhil gogia", "code": "OZ-3527", "loc": "Bali Nagar"}, {"id": 144, "name": "Anoop Kumar Bhayana", "code": "OZ-0073", "loc": "Bali Nagar"}, {"id": 145, "name": "Nitish Kumar", "code": "OZ-0039", "loc": "Bali Nagar"}, {"id": 146, "name": "Ashish Singh", "code": "OZ-3060", "loc": "Bali Nagar"}, {"id": 147, "name": "Rajan Kumar", "code": "OZ-3397", "loc": "137 Udyog Vihar"}, {"id": 148, "name": "Sunil Singh", "code": "OZ-0846", "loc": "137 Udyog Vihar"}, {"id": 149, "name": "Rajesh Kumar", "code": "OZ-0352", "loc": "137 Udyog Vihar"}, {"id": 150, "name": "Pravin Kumar Singh", "code": "OZ-3821", "loc": "421 Udyog Vihar"}, {"id": 151, "name": "Mithilesh Sah", "code": "OZ-2723", "loc": "137 Udyog Vihar"}, {"id": 152, "name": "Sarita", "code": "OZ-3369", "loc": "137 Udyog Vihar"}, {"id": 153, "name": "Jyoti Malhotra", "code": "OZ-2925", "loc": "Bali Nagar"}, {"id": 154, "name": "Jai Kishan", "code": "OZ-0061", "loc": "137 Udyog Vihar"}, {"id": 155, "name": "Soumen Majumdar", "code": "OZ-3840", "loc": "137 Udyog Vihar"}, {"id": 156, "name": "Deepanshu Dhiman", "code": "OZ-3429", "loc": "137 Udyog Vihar"}, {"id": 157, "name": "tanu yadav", "code": "OZ-2473", "loc": "137 Udyog Vihar"}, {"id": 158, "name": "Akshay Chandrashekhar Warad", "code": "OZ-3721", "loc": "137 Udyog Vihar"}, {"id": 159, "name": "Jagriti Ahuja", "code": "OZ-3871", "loc": "137 Udyog Vihar"}, {"id": 160, "name": "Tarun Gaur", "code": "Oz-4108", "loc": "137 Udyog Vihar"}, {"id": 161, "name": "Pooja Bedi", "code": "OZ-0210", "loc": "Bali Nagar"}, {"id": 162, "name": "Aditya Dogra", "code": "OZ-3338", "loc": "137 Udyog Vihar"}, {"id": 163, "name": "Pankaj Sharma", "code": "OZ-3297", "loc": "137 Udyog Vihar"}, {"id": 164, "name": "Dwaipayan Mani", "code": "OZ-4053", "loc": "137 Udyog Vihar"}, {"id": 165, "name": "Suman Saurabh", "code": "OZ-2002", "loc": "137 Udyog Vihar"}, {"id": 166, "name": "Ankit Tiwari", "code": "OZ-0313", "loc": "137 Udyog Vihar"}];
-const KEY='ozone_secret_santa_2026_v1';
+const API_DEFAULT='https://script.google.com/macros/s/AKfycbxPafV4tH5Fjn2kP7QHLRxJEX42fe4xAldY-RNhQvp4ElAUkyKm71ucrYIWaaPgaB2NGA/exec';
 const LOCS=['137 Udyog Vihar','421 Udyog Vihar','Bali Nagar'];
-let S; // state
-let storageOK=true, fh=null, fileState='none'; // fileState: none | ok | needs | err
-const fresh=()=>({people:SEED.map(p=>({...p})),draws:{},pass:'2026',curLoc:LOCS[0],nextId:1000});
-function load(){
-  try{
-    localStorage.setItem(KEY+'_t','1'); localStorage.removeItem(KEY+'_t');
-    const r=localStorage.getItem(KEY);
-    if(r){const d=JSON.parse(r); if(d&&d.people&&d.draws){S=d;return;}}
-  }catch(e){storageOK=false;}
-  S=fresh(); save();
-}
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){storageOK=false;paintBanner();}
-  fileSave();
-}
-const nDraws=st=>Object.keys(st.draws||{}).length;
+const OLDKEY='ozone_secret_santa_2026_v1';
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const GAS=!!(window.google&&google.script&&google.script.run); // opened from the Apps Script /exec link
+let API=GAS?'gas':(ls.get('ozone_santa_api')||(API_DEFAULT.startsWith('http')?API_DEFAULT:''));
+let DEV=ls.get('ozone_santa_device'); if(!DEV){DEV='Device-'+Math.random().toString(36).slice(2,6).toUpperCase();ls.set('ozone_santa_device',DEV);}
+let PREF={music:false,vol:40}; try{Object.assign(PREF,JSON.parse(ls.get('ozone_santa_prefs')||'{}'))}catch(e){}
+const savePref=()=>ls.set('ozone_santa_prefs',JSON.stringify(PREF));
+let PUB={people:[],drawn:new Set()}, online=null, lastSync=0, curLoc=ls.get('ozone_santa_loc')||LOCS[0];
+let PASS=null, ADM=null, busy=false;
+try{const c=JSON.parse(ls.get('ozone_santa_cache')||'null'); if(c){PUB.people=c.people;PUB.drawn=new Set(c.drawn);}}catch(e){}
 
-/* ---------- Auto-save file (survives refresh / back / closed tab / cleared browser) ---------- */
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('ozone_santa_db',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
-async function idbSet(k,v){const db=await idb();return new Promise(r=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=r;t.onerror=r;});}
-async function idbGet(k){const db=await idb();return new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});}
-let writing=Promise.resolve();
-function fileSave(){
-  if(!fh||fileState!=='ok')return;
-  const data=JSON.stringify(S);
-  writing=writing.then(async()=>{try{const w=await fh.createWritable();await w.write(data);await w.close();}catch(e){fileState='err';paintPill();}});
-}
-async function connectFile(){
-  if(!window.showSaveFilePicker){alert('Auto-save files need Google Chrome or Microsoft Edge (opened directly, not inside a preview window). Use "Save backup file" instead.');return;}
-  try{
-    fh=await showSaveFilePicker({suggestedName:'Secret_Santa_2026_AUTOSAVE.json',types:[{description:'Secret Santa save',accept:{'application/json':['.json']}}]});
-    await idbSet('fh',fh); fileState='ok'; fileSave(); paintPill(); paintBanner();
-    toast('✅ Auto-save on. Every draw is now written to this file.');
-  }catch(e){}
-}
-async function reconnectFile(){
-  try{
-    if(!fh) fh=await idbGet('fh');
-    if(!fh){return resumeFromFile();}
-    if((await fh.requestPermission({mode:'readwrite'}))!=='granted'){toast('Permission needed to reconnect');return;}
-    const d=JSON.parse(await (await fh.getFile()).text()||'{}');
-    if(d.people&&d.draws&&nDraws(d)>nDraws(S)){
-      S=d; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-      toast(`✅ Reconnected: ${nDraws(S)} draws restored`);
-    } else toast('✅ Reconnected to auto-save file');
-    fileState='ok'; fileSave(); refreshAll();
-  }catch(e){toast('Could not reconnect. Use "Resume from a file" instead.');}
-}
-async function resumeFromFile(){
-  // Pick the auto-save or any backup .json and continue from it
-  try{
-    let file;
-    if(window.showOpenFilePicker){const [h]=await showOpenFilePicker({types:[{description:'Secret Santa save',accept:{'application/json':['.json']}}]});file=await h.getFile();
-      if(h.requestPermission&&(await h.requestPermission({mode:'readwrite'}))==='granted'){fh=h;await idbSet('fh',h);fileState='ok';}}
-    else{file=await new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>r(i.files[0]);i.click();});}
-    if(!file)return;
-    const d=JSON.parse(await file.text()); if(!d.people||!d.draws)throw 0;
-    S=d; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-    fileSave(); refreshAll(); toast(`✅ Resumed: ${nDraws(S)} draws restored`);
-  }catch(e){ if(e&&e.name==='AbortError')return; alert('That is not a valid Secret Santa save file.'); }
-}
-async function initFile(){
-  try{
-    fh=await idbGet('fh');
-    if(fh){fileState=(await fh.queryPermission({mode:'readwrite'}))==='granted'?'ok':'needs';
-      if(fileState==='ok'){const d=JSON.parse(await (await fh.getFile()).text()||'{}'); if(d.draws&&nDraws(d)>nDraws(S)){S=d;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} toast(`✅ ${nDraws(S)} draws restored from auto-save`);} fileSave();}}
-  }catch(e){fh=null;fileState='none';}
-  refreshAll();
-}
-function pillClick(){ if(fileState==='ok'){toast('Auto-save is on ✔');return;} if(fileState==='needs'||fileState==='err')return reconnectFile(); openAdmin(); }
-function paintPill(){
-  const p=$('savePill'); p.className='btn btn-ghost btn-sm';
-  if(fileState==='ok'){p.textContent='💾 Auto-save on';p.classList.add('ok');}
-  else if(fileState==='needs'||fileState==='err'){p.textContent='⚠ Click to reconnect auto-save';p.classList.add('bad');}
-  else {p.textContent=storageOK?'💾 Saved in browser':'⚠ NOT saving';if(!storageOK)p.classList.add('bad');}
-}
-function paintBanner(){
-  let h='';
-  if(!storageOK) h=`<div class="banner red"><div><b>⚠ This window is NOT saving the draw.</b> You're probably in a preview or private window. Close it and open the HTML file directly in Chrome (double-click it), or set up an auto-save file now.</div><div style="display:flex;gap:8px"><button class="btn btn-gold btn-sm" onclick="connectFile()">🔗 Set up auto-save</button><button class="btn btn-ghost btn-sm" onclick="resumeFromFile()">📂 Resume from a file</button></div></div>`;
-  else if(fileState==='needs'||fileState==='err') h=`<div class="banner gold"><div><b>Pick up where you left off:</b> reconnect to your auto-save file to continue the draw.</div><button class="btn btn-gold btn-sm" onclick="reconnectFile()">🔄 Reconnect &amp; resume</button></div>`;
-  else if(nDraws(S)===0) h=`<div class="banner gold"><div><b>Starting fresh?</b> If you already drew names earlier, resume from your auto-save or backup file first.</div><div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="resumeFromFile()">📂 Resume from a file</button>${window.showSaveFilePicker&&fileState!=='ok'?'<button class="btn btn-gold btn-sm" onclick="connectFile()">🔗 Set up auto-save</button>':''}</div></div>`;
-  $('banner').innerHTML=h;
-}
-// Draws that already happened before the tool was updated (giver code -> receiver code)
-const PRESET=[['OZ-3299','OZ-3579'],['OZ-0113','OZ-2806'],['OZ-2508','OZ-1245']];
-function applyPresets(){
-  let n=0;
-  PRESET.forEach(([g,r])=>{const G=S.people.find(p=>p.code===g),R=S.people.find(p=>p.code===r);
-    if(!G||!R||G.loc!==R.loc||S.draws[G.id]||takenSet(G.loc).has(R.id))return;
-    S.draws[G.id]={to:R.id,loc:G.loc,at:new Date('2026-12-17T15:20:00+05:30').toISOString(),by:'Earlier draw'};n++;});
-  if(n){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} fileSave();}
-}
-function refreshAll(){applyPresets();paintPill();paintBanner();renderLocs();homeScreen();if($('adminModal').classList.contains('show'))renderAdmin();}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const tc=s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
-const byLoc=l=>S.people.filter(p=>p.loc===l);
-const pById=id=>S.people.find(p=>p.id===id);
-const takenSet=l=>new Set(Object.values(S.draws).filter(d=>d.loc===l).map(d=>d.to));
-function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2600)}
+const tc=s=>String(s).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const byLoc=l=>PUB.people.filter(p=>p.loc===l);
+const pById=id=>PUB.people.find(p=>p.id===id);
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3000)}
 
-/* ---------- Draw logic (per location, no self, never dead-ends) ---------- */
-function drawFor(giverId){
-  const g=pById(giverId), l=g.loc;
-  if(S.draws[giverId]) return null;
-  const taken=takenSet(l);
-  const pool=byLoc(l).filter(p=>!taken.has(p.id)).map(p=>p.id);
-  const undrawn=byLoc(l).filter(p=>!S.draws[p.id]).map(p=>p.id);
-  let cands=pool.filter(id=>id!==giverId);
-  // Safety: when 2 people are left, if the other pending person is still in the pool, take them,
-  // otherwise the last person would be left with only themselves.
-  if(pool.length===2){const other=undrawn.find(id=>id!==giverId); if(other!==undefined && pool.includes(other)) cands=[other];}
-  if(!cands.length) return null;
-  const arr=new Uint32Array(1); crypto.getRandomValues(arr);
-  const to=cands[arr[0]%cands.length];
-  S.draws[giverId]={to,loc:l,at:new Date().toISOString(),by:'self'};
-  save(); return to;
+/* ---------- Server calls ---------- */
+function gasRun(req){return new Promise((res,rej)=>google.script.run.withSuccessHandler(t=>{try{res(JSON.parse(t))}catch(e){rej(e)}}).withFailureHandler(rej).api(JSON.stringify(req)));}
+async function apiGet(params){if(GAS)return gasRun({method:'GET',params});const r=await fetch(API+'?'+new URLSearchParams(params),{cache:'no-store',redirect:'follow'});return r.json();}
+async function apiPost(body){if(GAS)return gasRun({method:'POST',body:{...body,device:DEV,pass:body.pass??PASS}});const r=await fetch(API,{method:'POST',redirect:'follow',body:JSON.stringify({...body,device:DEV,pass:body.pass??PASS})});return r.json();}
+async function refresh(){
+  if(!API)return;
+  try{const d=await apiGet({action:'state'}); if(d.error)throw d.error;
+    PUB.people=d.people; PUB.drawn=new Set(d.drawn); online=true; lastSync=Date.now();
+    ls.set('ozone_santa_cache',JSON.stringify({people:d.people,drawn:d.drawn}));
+  }catch(e){online=false;}
+  paintStatus(); renderLocs();
+  if(!busy && $('q')==null && $('stage').dataset.mode==='home') homeScreen();
 }
 
-/* ---------- UI: locations ---------- */
+/* ---------- Status ---------- */
+function paintStatus(){
+  const p=$('savePill'); p.className='btn btn-ghost btn-sm';
+  if(!API){p.textContent='⚙ Not connected';p.classList.add('bad');}
+  else if(online){p.textContent='🟢 Live · synced';p.classList.add('ok');}
+  else if(online===false){p.textContent='🔴 Offline';p.classList.add('bad');}
+  else p.textContent='⏳ Connecting…';
+  $('banner').innerHTML=(API&&online===false)?`<div class="banner red"><div><b>Can't reach the shared server.</b> Check the internet connection. Drawing is paused until it reconnects. Nothing is lost.</div><button class="btn btn-gold btn-sm" onclick="refresh()">↻ Retry</button></div>`:'';
+}
+function pillClick(){ if(!API) return setServer(); refresh().then(()=>toast(online?'Synced ✔':'Still offline')); }
+function setServer(){ if(GAS){toast('This tool is connected directly to your Google Sheet');return;}
+  const u=prompt('Paste the Google Apps Script Web app link (ends with /exec):',API||'');
+  if(u==null)return; const v=u.trim();
+  if(v&&!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(v)){alert('That does not look like an Apps Script web app link.');return;}
+  API=v; ls.set('ozone_santa_api',v); online=null; paintStatus(); homeScreen(); refresh();
+}
+
+/* ---------- Locations ---------- */
 function renderLocs(){
-  $('locs').innerHTML=LOCS.map(l=>{const n=byLoc(l).length,d=byLoc(l).filter(p=>S.draws[p.id]).length;
-    paintBanner();
-    return `<button class="loc ${S.curLoc===l?'active':''}" onclick="setLoc('${l}')"><b>📍 ${l}</b><div class="meta">${d} of ${n} have drawn</div><div class="bar"><i style="width:${n?d/n*100:0}%"></i></div></button>`}).join('');
+  $('locs').innerHTML=LOCS.map(l=>{const n=byLoc(l).length,d=byLoc(l).filter(p=>PUB.drawn.has(p.id)).length;
+    return `<button class="loc ${curLoc===l?'active':''}" onclick="setLoc('${l}')"><b>📍 ${l}</b><div class="meta">${d} of ${n} have drawn</div><div class="bar"><i style="width:${n?d/n*100:0}%"></i></div></button>`}).join('');
 }
-function setLoc(l){paintBanner();S.curLoc=l;save();renderLocs();homeScreen();}
+function setLoc(l){curLoc=l;ls.set('ozone_santa_loc',l);renderLocs();homeScreen();}
 
-/* ---------- UI: stage ---------- */
+/* ---------- Stage ---------- */
 let hideTimer=null, selected=null;
 function homeScreen(){
-  clearInterval(hideTimer); selected=null;
-  const l=S.curLoc, n=byLoc(l).length, d=byLoc(l).filter(p=>S.draws[p.id]).length;
-  if(n && d===n){$('stage').innerHTML=`<div class="gift">🎄</div><h2>All done at ${esc(l)}!</h2><p class="sub">Everyone at this location has their Secret Santa. HR can download the list from the admin panel.</p>`;return;}
-  $('stage').innerHTML=`<div class="gift">🎁</div><h2>Who are you?</h2><p class="sub">Type your name or employee code · <b style="color:var(--gold)">${esc(l)}</b></p>
+  clearInterval(hideTimer); selected=null; busy=false; $('stage').dataset.mode='home';
+  if(!API){$('stage').innerHTML=`<div class="gift">🔗</div><h2>Connect to the shared server</h2><p class="sub">Paste the Google Apps Script Web app link once on this device. Every device using the same link shares one live list.</p><button class="btn btn-gold big" onclick="setServer()">Paste server link</button>`;return;}
+  if(!PUB.people.length){$('stage').innerHTML=`<div class="gift">⏳</div><h2>Loading participants…</h2>`;return;}
+  const n=byLoc(curLoc).length, d=byLoc(curLoc).filter(p=>PUB.drawn.has(p.id)).length;
+  if(n && d===n){$('stage').innerHTML=`<div class="gift">🎄</div><h2>All done at ${esc(curLoc)}!</h2><p class="sub">Everyone at this location has their Secret Santa. HR can download the list from the admin panel.</p>`;return;}
+  $('stage').innerHTML=`<div class="gift">🎁</div><h2>Who are you?</h2><p class="sub">Type your name or employee code · <b style="color:var(--gold)">${esc(curLoc)}</b></p>
   <div class="search"><input id="q" autocomplete="off" placeholder="e.g. Rahul or OZ-1234" oninput="suggest()" onkeydown="keyNav(event)"><div class="sugg" id="sugg" style="display:none"></div></div>
   <p class="note">Not on the list or in the wrong location? Please ask HR.</p>`;
   setTimeout(()=>$('q')&&$('q').focus(),50);
@@ -307,9 +238,9 @@ function suggest(){
   const q=$('q').value.trim().toLowerCase(), box=$('sugg');
   if(!q){box.style.display='none';return;}
   const qn=q.replace(/[\s-]/g,'');
-  hits=byLoc(S.curLoc).filter(p=>p.name.toLowerCase().includes(q)||p.code.toLowerCase().replace(/[\s-]/g,'').includes(qn)).slice(0,12);
+  hits=byLoc(curLoc).filter(p=>p.name.toLowerCase().includes(q)||p.code.toLowerCase().replace(/[\s-]/g,'').includes(qn)).slice(0,12);
   hiIdx=0;
-  box.innerHTML=hits.length?hits.map((p,i)=>`<div class="${S.draws[p.id]?'done':''} ${i===0?'hi':''}" onclick="pick(${p.id})">${esc(tc(p.name))}<span>${esc(p.code)}${S.draws[p.id]?' · already drawn':''}</span></div>`).join(''):'<div style="cursor:default;color:#8ea0c8">No match at this location</div>';
+  box.innerHTML=hits.length?hits.map((p,i)=>`<div class="${PUB.drawn.has(p.id)?'done':''} ${i===0?'hi':''}" onclick="pick(${p.id})">${esc(tc(p.name))}<span>${esc(p.code)}${PUB.drawn.has(p.id)?' · already drawn':''}</span></div>`).join(''):'<div style="cursor:default;color:#8ea0c8">No match at this location</div>';
   box.style.display='block';
 }
 function keyNav(e){
@@ -321,27 +252,31 @@ function keyNav(e){
 }
 function pick(id){
   const p=pById(id);
-  if(S.draws[id]){toast('🔒 '+tc(p.name)+' has already drawn. Ask HR if needed.');return;}
-  selected=id;
+  if(PUB.drawn.has(id)){toast('🔒 '+tc(p.name)+' has already drawn. Ask HR if needed.');return;}
+  selected=id; busy=true; $('stage').dataset.mode='pick';
   $('stage').innerHTML=`<div class="gift">🎅</div><div class="who">Hi <b>${esc(tc(p.name))}</b> <span style="color:var(--mut)">(${esc(p.code)})</span></div>
   <p class="sub" style="margin:0">Make sure nobody is peeking, then press the button.</p>
-  <button class="btn btn-gold big" onclick="shuffle()">🎲 Shuffle &amp; Reveal</button>
+  <button class="btn btn-gold big" onclick="shuffle()" ${online?'':'disabled'}>🎲 Shuffle &amp; Reveal</button>
+  ${online?'':'<p class="note warn">Offline. Waiting for connection…</p>'}
   <button class="btn btn-ghost" style="margin-top:14px" onclick="homeScreen()">← Not me</button>`;
 }
 function shuffle(){
-  const id=selected; if(id==null)return;
-  const to=drawFor(id);
-  if(to==null){toast('Something went wrong. Please ask HR.');homeScreen();return;}
-  renderLocs();
-  const names=byLoc(S.curLoc).filter(p=>p.id!==id).map(p=>tc(p.name));
+  const id=selected; if(id==null)return; busy=true; $('stage').dataset.mode='draw';
+  const names=byLoc(curLoc).filter(p=>p.id!==id).map(p=>tc(p.name));
   $('stage').innerHTML=`<div class="gift">🎁</div><p class="sub" style="margin:0">Shuffling names…</p><div class="reel" id="reel"></div>`;
-  let t=0, delay=50;
-  const spin=()=>{ $('reel').textContent=names[Math.floor(Math.random()*names.length)]; t+=delay; delay*=1.08;
-    if(t<2600) setTimeout(spin,delay); else reveal(id,to); };
+  let res=null, t=0, delay=50;
+  apiPost({action:'draw',giverId:id}).then(r=>res=r).catch(()=>res={error:'Could not reach the server. Please try again.'});
+  const spin=()=>{ if($('reel'))$('reel').textContent=names[Math.floor(Math.random()*names.length)]; t+=delay; delay=Math.min(delay*1.08,260);
+    if(t<2600||!res) setTimeout(spin,delay); else finish(); };
+  const finish=()=>{
+    if(res.ok){PUB.drawn.add(id);renderLocs();reveal(id,res.to);refresh();}
+    else if(res.already){PUB.drawn.add(id);renderLocs();$('stage').innerHTML=`<div class="gift">🔒</div><h2>Already drawn</h2><p class="sub">${esc(tc(pById(id).name))} already has a Secret Santa (drawn on another device). Please ask HR.</p><button class="btn btn-gold" onclick="homeScreen()">OK</button>`;}
+    else {toast('⚠ '+(res.error||'Something went wrong'));homeScreen();}
+  };
   spin();
 }
-function reveal(id,to){
-  const g=pById(id), r=pById(to);
+function reveal(id,r){
+  const g=pById(id);
   $('stage').innerHTML=`<div class="who">${esc(tc(g.name))}, you are the Secret Santa for…</div>
   <div class="reveal-card"><div class="lbl">🎁 Your gift goes to</div><div class="nm">${esc(tc(r.name))}</div><div class="cd">${esc(r.code)} · ${esc(r.loc)}</div></div>
   <p class="sub" style="margin:0">Remember the name and keep it secret! 🤫</p>
@@ -354,89 +289,117 @@ function reveal(id,to){
 
 /* ---------- Admin ---------- */
 let aLoc='All';
-function openAdmin(){$('passIn').value='';$('passErr').textContent='';$('passModal').classList.add('show');setTimeout(()=>$('passIn').focus(),50)}
-function checkPass(){if($('passIn').value===S.pass){closeM('passModal');$('adminModal').classList.add('show');renderAdmin();}else $('passErr').textContent='Wrong passcode';}
+function openAdmin(){ if(!API) return setServer(); $('passIn').value='';$('passErr').textContent='';$('passModal').classList.add('show');setTimeout(()=>$('passIn').focus(),50)}
+async function checkPass(){
+  const p=$('passIn').value; $('passErr').textContent='Checking…';
+  try{const r=await apiPost({action:'login',pass:p}); if(!r.ok){$('passErr').textContent='Wrong passcode';return;}
+    PASS=p; closeM('passModal'); $('adminModal').classList.add('show'); await loadAdmin(); renderOld();
+  }catch(e){$('passErr').textContent='Cannot reach the server';}
+}
 function closeM(id){$(id).classList.remove('show')}
-function changePass(){const n=prompt('New admin passcode (min 4 characters):');if(n&&n.length>=4){S.pass=n;save();toast('Passcode updated');}}
+async function changePass(){const n=prompt('New admin passcode (min 4 characters). This changes it for ALL devices:');if(!n)return;
+  const r=await apiPost({action:'changePass',newPass:n}); if(r.ok){PASS=n;toast('Passcode updated');} else alert(r.error);}
+async function loadAdmin(full){
+  try{const d=await apiGet({action:'admin',pass:PASS}); if(d.error){alert(d.error);return;} ADM=d;
+    PUB.people=d.people; PUB.drawn=new Set(Object.keys(d.draws).map(Number));
+    if(full)toast('Refreshed'); renderAdmin(); renderLocs();}catch(e){toast('Cannot reach the server');}
+}
+const aBy=id=>ADM.people.find(p=>p.id===id);
+const aByLoc=l=>ADM.people.filter(p=>p.loc===l);
 function rows(l){
-  return S.people.filter(p=>l==='All'||p.loc===l).map(p=>{const d=S.draws[p.id],r=d?pById(d.to):null;return{p,d,r};})
+  return ADM.people.filter(p=>l==='All'||p.loc===l).map(p=>{const d=ADM.draws[p.id],r=d?aBy(d.to):null;return{p,d,r};})
    .sort((a,b)=>a.p.loc.localeCompare(b.p.loc)||(!!b.d-!!a.d)||a.p.name.localeCompare(b.p.name));
 }
 function renderAdmin(){
+  if(!ADM)return;
   document.querySelectorAll('#mf').forEach(n=>n.remove());
-  const tot=S.people.length, dn=Object.keys(S.draws).length;
-  $('stats').innerHTML=`<div class="stat"><b>${dn}/${tot}</b><span>All locations</span></div>`+LOCS.map(l=>{const n=byLoc(l).length,d=byLoc(l).filter(p=>S.draws[p.id]).length;return `<div class="stat"><b>${d}/${n}</b><span>${l}</span></div>`}).join('');
+  renderStats();
   $('aTabs').innerHTML=['All',...LOCS].map(l=>`<button class="${aLoc===l?'on':''}" onclick="aLoc='${l}';renderAdmin()">${l}</button>`).join('');
-  const isLoc=aLoc!=='All', started=isLoc&&byLoc(aLoc).some(p=>S.draws[p.id]);
+  const isLoc=aLoc!=='All', started=isLoc&&aByLoc(aLoc).some(p=>ADM.draws[p.id]);
   $('aTools').innerHTML=`<input id="flt" placeholder="Filter by name/code" oninput="renderTable()" style="flex:1;min-width:180px">`+
    (isLoc?`<button class="btn btn-ghost btn-sm" onclick="manualForm()">✍ Enter a past draw</button><button class="btn btn-ghost btn-sm" onclick="drawRemaining()">🎲 Draw for everyone pending here</button>
    ${!started?`<button class="btn btn-ghost btn-sm" onclick="addPerson()">＋ Add participant</button>`:''}
    <button class="btn btn-red btn-sm" onclick="resetLoc()">↺ Reset this location</button>`:'');
   renderTable();
 }
+function renderStats(){
+  const tot=ADM.people.length, dn=Object.keys(ADM.draws).length;
+  $('stats').innerHTML=`<div class="stat"><b>${dn}/${tot}</b><span>All locations</span></div>`+LOCS.map(l=>{const n=aByLoc(l).length,d=aByLoc(l).filter(p=>ADM.draws[p.id]).length;return `<div class="stat"><b>${d}/${n}</b><span>${l}</span></div>`}).join('');
+}
 function renderTable(){
-  const f=($('flt')?.value||'').toLowerCase(), isLoc=aLoc!=='All', started=isLoc&&byLoc(aLoc).some(p=>S.draws[p.id]);
+  if(!ADM)return;
+  const f=($('flt')?.value||'').toLowerCase(), isLoc=aLoc!=='All', started=isLoc&&aByLoc(aLoc).some(p=>ADM.draws[p.id]);
   const rs=rows(aLoc).filter(x=>!f||(x.p.name+x.p.code+(x.r?x.r.name+x.r.code:'')).toLowerCase().includes(f));
-  $('aTable').innerHTML=`<table><tr><th>#</th><th>Location</th><th>Secret Santa (Giver)</th><th>Code</th><th>Gives gift to</th><th>Code</th><th>Status</th><th></th></tr>`+
+  $('aTable').innerHTML=`<table><tr><th>#</th><th>Location</th><th>Secret Santa (Giver)</th><th>Code</th><th>Gives gift to</th><th>Code</th><th>Status</th><th>Device</th><th></th></tr>`+
    rs.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.p.loc)}</td><td>${esc(tc(x.p.name))}</td><td>${esc(x.p.code)}</td><td>${x.r?esc(tc(x.r.name)):'—'}</td><td>${x.r?esc(x.r.code):''}</td>
-   <td>${x.d?'<span class="pill ok">Drawn</span>':'<span class="pill wait">Pending</span>'}</td>
+   <td>${x.d?'<span class="pill ok">Drawn</span>':'<span class="pill wait">Pending</span>'}</td><td style="font-size:12px;color:#6a7593">${x.d?esc(x.d.device||x.d.by):''}</td>
    <td>${x.d?`<button class="btn btn-ghost btn-sm" onclick="undo(${x.p.id})">Undo</button>`:(isLoc&&!started?`<button class="btn btn-ghost btn-sm" onclick="removeP(${x.p.id})">Remove</button>`:'')}</td></tr>`).join('')+`</table>`;
 }
+async function act(body,msg){
+  try{const r=await apiPost(body); if(r.error){alert(r.error);return r;} if(msg)toast(msg); await loadAdmin(); refresh(); return r;}
+  catch(e){alert('Cannot reach the server. Try again.');return {error:1};}
+}
 function manualForm(){
-  const l=aLoc, taken=takenSet(l);
-  const givers=byLoc(l).filter(p=>!S.draws[p.id]).sort((a,b)=>a.name.localeCompare(b.name));
-  const recv=byLoc(l).filter(p=>!taken.has(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
+  const l=aLoc, taken=new Set(Object.values(ADM.draws).map(d=>d.to));
+  const givers=aByLoc(l).filter(p=>!ADM.draws[p.id]).sort((a,b)=>a.name.localeCompare(b.name));
+  const recv=aByLoc(l).filter(p=>!taken.has(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
   const o=a=>a.map(p=>`<option value="${p.id}">${esc(tc(p.name))} (${esc(p.code)})</option>`).join('');
+  document.querySelectorAll('#mf').forEach(n=>n.remove());
   $('aTools').insertAdjacentHTML('afterend',`<div class="row" id="mf" style="background:#fff8e1;border:1px solid #ffe08a;border-radius:10px;padding:10px">
    <b style="color:#002060">Re-enter a draw that already happened (${esc(l)}):</b>
    <select id="mfG"><option value="">Secret Santa (giver)…</option>${o(givers)}</select> → gives gift to →
    <select id="mfR"><option value="">Receiver…</option>${o(recv)}</select>
    <button class="btn btn-gold btn-sm" onclick="manualSave()">Save</button><button class="btn btn-ghost btn-sm" onclick="$('mf').remove()">Close</button></div>`);
-  document.querySelectorAll('#mf').forEach((n,i,a)=>{if(i<a.length-1)n.remove()});
 }
-function manualSave(){
-  const g=+$('mfG').value, r=+$('mfR').value;
-  if(!g||!r){alert('Choose both names');return;}
-  if(g===r){alert('A person cannot be their own Secret Santa');return;}
-  if(S.draws[g]){alert('This person already has a draw');return;}
-  if(takenSet(aLoc).has(r)){alert('This receiver is already taken');return;}
-  // avoid leaving the last pending person with only themselves
-  const pend=byLoc(aLoc).filter(p=>!S.draws[p.id]&&p.id!==g).map(p=>p.id);
-  const pool=byLoc(aLoc).filter(p=>!takenSet(aLoc).has(p.id)&&p.id!==r).map(p=>p.id);
-  if(pend.length===1&&pool.length===1&&pend[0]===pool[0]){alert('This pairing would leave the last person with only themselves. Please double-check the names.');return;}
-  S.draws[g]={to:r,loc:aLoc,at:new Date().toISOString(),by:'HR manual'}; save();
-  renderAdmin(); renderLocs(); homeScreen(); manualForm(); toast('Saved: '+tc(pById(g).name)+' → '+tc(pById(r).name));
+async function manualSave(){
+  const g=+$('mfG').value, r=+$('mfR').value; if(!g||!r){alert('Choose both names');return;}
+  const res=await act({action:'manual',giverId:g,receiverId:r,by:'HR manual'},'Saved: '+tc(aBy(g).name)+' → '+tc(aBy(r).name));
+  if(res&&res.ok)manualForm();
 }
-function undo(id){const p=pById(id);if(!confirm(`Undo the draw for ${tc(p.name)}? They can draw again, and their current giftee goes back into the pool.`))return;delete S.draws[id];save();renderAdmin();renderLocs();homeScreen();}
-function drawRemaining(){
-  const pend=byLoc(aLoc).filter(p=>!S.draws[p.id]); if(!pend.length){toast('Nobody pending here');return;}
-  if(!confirm(`Auto-draw for ${pend.length} pending people at ${aLoc}? (e.g. people absent today)`))return;
-  pend.forEach(p=>{if(!S.draws[p.id]){drawFor(p.id);S.draws[p.id]&&(S.draws[p.id].by='HR auto');}}); save();
-  renderAdmin();renderLocs();homeScreen();toast('Done');
+function undo(id){if(confirm(`Undo the draw for ${tc(aBy(id).name)}? They can draw again, and their current giftee goes back into the pool.`))act({action:'undo',giverId:id},'Draw undone');}
+function drawRemaining(){const n=aByLoc(aLoc).filter(p=>!ADM.draws[p.id]).length; if(!n){toast('Nobody pending here');return;}
+  if(confirm(`Auto-draw for ${n} pending people at ${aLoc}? (e.g. people absent today)`))act({action:'autoDraw',loc:aLoc},'Done');}
+function resetLoc(){if(confirm(`Delete ALL draws for ${aLoc} from the shared sheet? This cannot be undone. Download the Excel first.`)&&confirm('Are you absolutely sure?'))act({action:'reset',loc:aLoc},'Location reset');}
+function addPerson(){const name=prompt('Full name:'); if(!name)return; const code=prompt('Employee code (e.g. OZ-1234):'); if(!code)return; act({action:'addPerson',name,code,loc:aLoc},'Participant added');}
+function removeP(id){if(confirm(`Remove ${tc(aBy(id).name)} from ${aBy(id).loc}?`))act({action:'removePerson',id},'Removed');}
+
+/* ---------- Bring old (device-only) draws into the shared sheet ---------- */
+function pairsFrom(st){
+  const P={}; (st.people||[]).forEach(p=>P[p.id]=p);
+  return Object.entries(st.draws||{}).map(([g,d])=>P[g]&&P[d.to]?{giverCode:P[g].code,receiverCode:P[d.to].code,by:d.by==='self'?'Self':(d.by||'Imported')}:null).filter(Boolean);
 }
-function resetLoc(){if(!confirm(`Delete ALL draws for ${aLoc}? This cannot be undone (save a backup first).`))return;
-  for(const k in S.draws) if(S.draws[k].loc===aLoc) delete S.draws[k]; save();renderAdmin();renderLocs();homeScreen();}
-function addPerson(){
-  const name=prompt('Full name:'); if(!name)return; const code=prompt('Employee code (e.g. OZ-1234):'); if(!code)return;
-  if(S.people.some(p=>p.code.toLowerCase()===code.trim().toLowerCase())){alert('That employee code already exists.');return;}
-  S.people.push({id:S.nextId++,name:name.trim(),code:code.trim(),loc:aLoc}); save(); renderAdmin(); renderLocs();
+async function uploadPairs(pairs,label){
+  if(!pairs.length){alert('No draws found in '+label);return;}
+  if(!confirm(`Upload ${pairs.length} draws from ${label} to the shared sheet?\nPairs already in the sheet are skipped. Conflicts are listed after.`))return;
+  const r=await act({action:'import',pairs});
+  if(r&&!r.error){alert(`✅ Imported: ${r.imported}\nAlready in sheet: ${r.same}\nSkipped: ${r.skipped.length}`+(r.skipped.length?'\n\n'+r.skipped.join('\n'):''));
+    if(label==='this device')ls.set(OLDKEY+'_uploaded','1'); renderOld();}
 }
-function removeP(id){const p=pById(id);if(!confirm(`Remove ${tc(p.name)} from ${p.loc}?`))return;S.people=S.people.filter(x=>x.id!==id);save();renderAdmin();renderLocs();}
-function stamp(){const d=new Date();return d.toISOString().slice(0,10)}
+function oldLocal(){try{const o=JSON.parse(ls.get(OLDKEY)||'null');return o&&o.draws&&Object.keys(o.draws).length?o:null}catch(e){return null}}
+function renderOld(){
+  const o=oldLocal(); const done=ls.get(OLDKEY+'_uploaded');
+  $('oldData').innerHTML=o&&!done?`<div class="row" style="background:#fff1cc;border:1px solid #ffd666;border-radius:10px;padding:10px;justify-content:space-between">
+   <span><b>This device has ${Object.keys(o.draws).length} draws saved from before syncing.</b> Upload them so they appear in the shared list.</span>
+   <button class="btn btn-gold btn-sm" onclick="uploadPairs(pairsFrom(oldLocal()),'this device')">⬆ Upload to shared sheet</button></div>`:'';
+}
+function importFile(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.people||!d.draws)throw 0;uploadPairs(pairsFrom(d),f.name);}catch(e){alert('Not a valid Secret Santa backup / auto-save file');}};rd.readAsText(f);inp.value='';}
+
+/* ---------- Excel ---------- */
+function stamp(){return new Date().toISOString().slice(0,10)}
 function fmt(iso){return iso?new Date(iso).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):''}
-function exportExcel(){
+async function exportExcel(){
+  await loadAdmin(); if(!ADM)return;
+  if(typeof XLSX==='undefined'){ if(ADM.sheetUrl) window.open(ADM.sheetUrl+'/export?format=xlsx','_blank'); else alert('Excel library could not load. Download from the Google Sheet: File → Download → Microsoft Excel.'); return; }
   const wb=XLSX.utils.book_new();
-  const mk=l=>rows(l).map((x,i)=>({'S.No':i+1,'Location':x.p.loc,'Secret Santa (Giver)':tc(x.p.name),'Giver Emp Code':x.p.code,'Gives Gift To (Receiver)':x.r?tc(x.r.name):'','Receiver Emp Code':x.r?x.r.code:'','Status':x.d?'Drawn':'Pending','Drawn On':x.d?fmt(x.d.at):'','Drawn By':x.d?(x.d.by==='self'?'Self':x.d.by):''}));
-  const cols=[{wch:6},{wch:18},{wch:28},{wch:15},{wch:28},{wch:17},{wch:10},{wch:20},{wch:10}];
-  const sum=LOCS.map(l=>{const n=byLoc(l).length,d=byLoc(l).filter(p=>S.draws[p.id]).length;return{'Location':l,'Participants':n,'Drawn':d,'Pending':n-d}});
-  sum.push({'Location':'Grand Total','Participants':S.people.length,'Drawn':Object.keys(S.draws).length,'Pending':S.people.length-Object.keys(S.draws).length});
+  const mk=l=>rows(l).map((x,i)=>({'S.No':i+1,'Location':x.p.loc,'Secret Santa (Giver)':tc(x.p.name),'Giver Emp Code':x.p.code,'Gives Gift To (Receiver)':x.r?tc(x.r.name):'','Receiver Emp Code':x.r?x.r.code:'','Status':x.d?'Drawn':'Pending','Drawn On':x.d?fmt(x.d.at):'','Drawn By':x.d?x.d.by:'','Device':x.d?x.d.device:''}));
+  const cols=[{wch:6},{wch:18},{wch:28},{wch:15},{wch:28},{wch:17},{wch:10},{wch:20},{wch:12},{wch:18}];
+  const sum=LOCS.map(l=>{const n=aByLoc(l).length,d=aByLoc(l).filter(p=>ADM.draws[p.id]).length;return{'Location':l,'Participants':n,'Drawn':d,'Pending':n-d}});
+  const T=ADM.people.length,D=Object.keys(ADM.draws).length; sum.push({'Location':'Grand Total','Participants':T,'Drawn':D,'Pending':T-D});
   const ws0=XLSX.utils.json_to_sheet(sum);ws0['!cols']=[{wch:20},{wch:13},{wch:10},{wch:10}];XLSX.utils.book_append_sheet(wb,ws0,'Summary');
   const wa=XLSX.utils.json_to_sheet(mk('All'));wa['!cols']=cols;wa['!autofilter']={ref:wa['!ref']};XLSX.utils.book_append_sheet(wb,wa,'All Locations');
   LOCS.forEach(l=>{const ws=XLSX.utils.json_to_sheet(mk(l));ws['!cols']=cols;ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,l.slice(0,31));});
   XLSX.writeFile(wb,`Secret_Santa_2026_Pairs_${stamp()}.xlsx`);
 }
-function exportBackup(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Secret_Santa_2026_backup_${stamp()}.json`;a.click();}
-function importBackup(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.people||!d.draws)throw 0;if(!confirm('Replace the current data on this laptop with this backup?'))return;S=d;save();refreshAll();toast('Backup restored');}catch(e){alert('Not a valid backup file');}};r.readAsText(f);inp.value='';}
 
 /* ---------- Fun ---------- */
 function confetti(){
@@ -451,57 +414,43 @@ function confetti(){
 (function a(){x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,.55)';F.forEach(f=>{f.y+=f.s;f.x+=Math.sin(f.y/40)*.3;if(f.y>c.height){f.y=-4;f.x=Math.random()*c.width}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()});requestAnimationFrame(a)})();})();
 document.addEventListener('click',e=>{if(!e.target.closest('.search')){const s=$('sugg');if(s)s.style.display='none'}});
 
-/* ---------- Jingle Bells (public domain, synthesized with Web Audio) ---------- */
-const NF={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880};
+/* ---------- Jingle Bells (public domain, synthesized) ---------- */
+const NF={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
 const L1=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4]];
 const MEL=[...L1,['F5',1],['F5',1],['F5',1],['F5',1],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
            ...L1,['F5',1],['F5',1],['F5',1],['F5',1],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
-const BASS=['C3','C3','C3','C3','F3','C3','D3','G3','C3','C3','C3','C3','F3','C3','G3','C3']; // one per bar
-const BEAT=0.34; // seconds per beat
+const BASS=['C3','C3','C3','C3','F3','C3','D3','G3','C3','C3','C3','C3','F3','C3','G3','C3'];
+const BEAT=0.34;
 let AC=null,master=null,musicOn=false,nextT=0,idx=0,beatPos=0,schedId=null,noiseBuf=null;
-function initAudio(){
-  if(AC)return; AC=new (window.AudioContext||window.webkitAudioContext)();
+function initAudio(){ if(AC)return; AC=new (window.AudioContext||window.webkitAudioContext)();
   master=AC.createGain(); master.gain.value=(+$('vol').value)/100*0.5; master.connect(AC.destination);
-  noiseBuf=AC.createBuffer(1,AC.sampleRate*0.15,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-}
-function tone(f,t,dur,type,vol){
-  const o=AC.createOscillator(),g=AC.createGain(); o.type=type; o.frequency.value=f;
+  noiseBuf=AC.createBuffer(1,AC.sampleRate*0.15,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; }
+function tone(f,t,dur,type,vol){ const o=AC.createOscillator(),g=AC.createGain(); o.type=type; o.frequency.value=f;
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.05);
-}
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.05); }
 function bell(f,t,dur){ tone(f,t,Math.max(dur,0.3),'triangle',0.35); tone(f*2,t,0.25,'sine',0.08); }
 function sleigh(t,v){ const s=AC.createBufferSource(); s.buffer=noiseBuf; const h=AC.createBiquadFilter(); h.type='highpass'; h.frequency.value=7000;
   const g=AC.createGain(); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.12); s.connect(h); h.connect(g); g.connect(master); s.start(t); s.stop(t+0.15); }
-function scheduler(){
-  while(nextT<AC.currentTime+0.25){
-    const [n,b]=MEL[idx], dur=b*BEAT;
-    bell(NF[n],nextT,dur*0.95);
-    // bass on beats 1 & 3 of each bar, sleigh bells on every half-beat
+function scheduler(){ while(nextT<AC.currentTime+0.25){ const [n,b]=MEL[idx], dur=b*BEAT; bell(NF[n],nextT,dur*0.95);
     const start=beatPos, end=beatPos+b;
-    for(let x=Math.ceil(start*2)/2;x<end;x+=0.5){
-      const tt=nextT+(x-start)*BEAT; sleigh(tt, x%1===0?0.12:0.06);
-      if(x%2===0){ const bar=Math.floor(x/4)%16; tone(NF[BASS[bar]],tt,BEAT*1.8,'sine',0.3); }
-    }
-    beatPos=end; nextT+=dur; idx++;
-    if(idx>=MEL.length){idx=0;beatPos=0;nextT+=BEAT*2;} // short pause, then loop
-  }
-}
+    for(let x=Math.ceil(start*2)/2;x<end;x+=0.5){ const tt=nextT+(x-start)*BEAT; sleigh(tt, x%1===0?0.12:0.06);
+      if(x%2===0){ const bar=Math.floor(x/4)%16; tone(NF[BASS[bar]],tt,BEAT*1.8,'sine',0.3); } }
+    beatPos=end; nextT+=dur; idx++; if(idx>=MEL.length){idx=0;beatPos=0;nextT+=BEAT*2;} } }
 function startMusic(){ initAudio(); AC.resume(); idx=0; beatPos=0; nextT=AC.currentTime+0.1; clearInterval(schedId); schedId=setInterval(scheduler,60); }
 function stopMusic(){ clearInterval(schedId); schedId=null; if(AC) AC.suspend(); }
-function toggleMusic(){ musicOn=!musicOn; S.music=musicOn; save(); musicOn?startMusic():stopMusic(); paintMusic(); }
+function toggleMusic(){ musicOn=!musicOn; PREF.music=musicOn; savePref(); musicOn?startMusic():stopMusic(); paintMusic(); }
 function paintMusic(){ $('musicBtn').textContent=musicOn?'🎵 Music on':'🔇 Music off'; }
-function setVol(v){ S.vol=+v; save(); if(master) master.gain.value=v/100*0.5; }
+function setVol(v){ PREF.vol=+v; savePref(); if(master) master.gain.value=v/100*0.5; }
 
-load();
-if(S.vol!=null) $('vol').value=S.vol;
-// Browsers only allow sound after a click, so if music was on last time, start it on the first click.
-if(S.music){ musicOn=true; paintMusic(); $('musicBtn').textContent='🎵 Click anywhere to start music';
+/* ---------- Start ---------- */
+$('vol').value=PREF.vol;
+if(PREF.music){ musicOn=true; $('musicBtn').textContent='🎵 Click anywhere to start music';
   document.addEventListener('click',function first(e){ document.removeEventListener('click',first,true); if(e.target.closest('#musicBtn')){musicOn=false;return;} if(musicOn&&!schedId){startMusic();paintMusic();} },true); }
-// Guard against Back button / accidental close
-history.pushState({ss:1},'',location.href);
-addEventListener('popstate',()=>{history.pushState({ss:1},'',location.href);toast('⛔ Back is disabled during the draw');});
-addEventListener('beforeunload',e=>{e.preventDefault();e.returnValue='';});
-refreshAll(); initFile();
+try{history.pushState({ss:1},'',location.href);
+addEventListener('popstate',()=>{try{history.pushState({ss:1},'',location.href)}catch(e){}toast('⛔ Back is disabled during the draw');});}catch(e){}
+paintStatus(); renderLocs(); homeScreen(); refresh();
+setInterval(()=>{ refresh(); if($('adminModal').classList.contains('show')&&PASS&&!document.querySelector('#mf')) apiGet({action:'admin',pass:PASS}).then(d=>{if(!d.error){ADM=d;renderStats();renderTable();}}).catch(()=>{}); },8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 </script>
 </body>
 </html>
